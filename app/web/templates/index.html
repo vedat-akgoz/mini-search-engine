@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+    <h2>Start a Crawl Job</h2>
+    <p class="muted">
+        This page will start new crawl jobs once the crawler manager is connected.
+    </p>
+
+    <form id="crawl-form" class="form-grid">
+        <div>
+            <label for="origin">Origin URL</label>
+            <input
+                type="url"
+                id="origin"
+                name="origin"
+                placeholder="https://example.com"
+                required
+            />
+        </div>
+
+        <div>
+            <label for="max_depth">Max Depth</label>
+            <input
+                type="number"
+                id="max_depth"
+                name="max_depth"
+                min="0"
+                max="10"
+                value="1"
+                required
+            />
+        </div>
+
+        <div class="form-actions">
+            <button type="submit">Start Indexing</button>
+        </div>
+    </form>
+
+    <div id="crawl-response" class="response-box hidden"></div>
+</section>
+
+<section class="card">
+    <h2>System Summary</h2>
+    <ul class="summary-list">
+        <li><strong>Max workers:</strong> {{ summary.max_workers }}</li>
+        <li><strong>Max queue size:</strong> {{ summary.max_queue_size }}</li>
+        <li><strong>Rate limit:</strong> {{ summary.rate_limit_per_sec }} req/s</li>
+    </ul>
+</section>
+
+<section class="card">
+    <h2>Recent Jobs</h2>
+
+    {% if recent_jobs %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Origin</th>
+                        <th>Depth</th>
+                        <th>Status</th>
+                        <th>Processed</th>
+                        <th>Discovered</th>
+                        <th>Failed</th>
+                        <th>Queue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for job in recent_jobs %}
+                        <tr>
+                            <td>
+                                <a href="{{ url_for('web.job_status_page', job_id=job['id']) }}">
+                                    {{ job["id"] }}
+                                </a>
+                            </td>
+                            <td class="truncate">{{ job["origin_url"] }}</td>
+                            <td>{{ job["max_depth"] }}</td>
+                            <td>{{ job["status"] }}</td>
+                            <td>{{ job["processed_count"] }}</td>
+                            <td>{{ job["discovered_count"] }}</td>
+                            <td>{{ job["failed_count"] }}</td>
+                            <td>{{ job["queue_depth"] }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">No crawl jobs yet.</p>
+    {% endif %}
+</section>
+
+<script>
+document.getElementById("crawl-form").addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const responseBox = document.getElementById("crawl-response");
+    responseBox.classList.remove("hidden");
+    responseBox.textContent = "Submitting...";
+
+    const payload = {
+        origin: document.getElementById("origin").value.trim(),
+        max_depth: Number(document.getElementById("max_depth").value),
+    };
+
+    try {
+        const response = await fetch("/api/index", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(payload),
+        });
+
+        const data = await response.json();
+        responseBox.textContent = JSON.stringify(data, null, 2);
+    } catch (error) {
+        responseBox.textContent = "Request failed: " + error.message;
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,5 @@
+# Recommendation for Production Next Steps
+
+This project is intentionally designed as a single-machine localhost crawler and search system for the assignment scope. As a next step toward production, the first priority would be to improve crawl politeness, reliability, and observability. In practice, this means adding `robots.txt` handling, per-domain rate limiting, stronger retry policies, structured logging, and metrics for crawl throughput, queue growth, failure rates, and search latency. These changes would make the system safer to operate on real websites and easier to monitor under load.
+
+The second priority would be to improve scalability of storage and indexing. SQLite is a good fit for a local prototype, but for larger workloads the crawler would benefit from a more write-friendly database and a stronger search backend. A production version could separate crawling, indexing, and search into independent services, use a durable job queue, and move search indexing into a dedicated search engine or a more scalable database layer. This would make concurrent indexing/search more robust and make it easier to scale beyond a single machine when needed.

@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local data
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+
+# Test / cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment files
+.env

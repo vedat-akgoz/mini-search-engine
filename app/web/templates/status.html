@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+    <h2>System Status</h2>
+    <p class="muted">
+        This page will show live crawl progress once the crawler manager is connected.
+    </p>
+</section>
+
+<div class="two-column">
+    <section class="card">
+        <h3>Jobs</h3>
+
+        {% if jobs %}
+            <ul class="job-list">
+                {% for job in jobs %}
+                    <li>
+                        <a href="{{ url_for('web.job_status_page', job_id=job['id']) }}">
+                            Job #{{ job["id"] }}
+                        </a>
+                        <span class="muted">— {{ job["status"] }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="muted">No jobs available.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h3>Selected Job</h3>
+
+        {% if selected_job %}
+            <dl class="details-grid">
+                <dt>ID</dt>
+                <dd>{{ selected_job["id"] }}</dd>
+
+                <dt>Origin URL</dt>
+                <dd class="truncate">{{ selected_job["origin_url"] }}</dd>
+
+                <dt>Max Depth</dt>
+                <dd>{{ selected_job["max_depth"] }}</dd>
+
+                <dt>Status</dt>
+                <dd>{{ selected_job["status"] }}</dd>
+
+                <dt>Processed</dt>
+                <dd>{{ selected_job["processed_count"] }}</dd>
+
+                <dt>Discovered</dt>
+                <dd>{{ selected_job["discovered_count"] }}</dd>
+
+                <dt>Failed</dt>
+                <dd>{{ selected_job["failed_count"] }}</dd>
+
+                <dt>Queue Depth</dt>
+                <dd>{{ selected_job["queue_depth"] }}</dd>
+
+                <dt>Throttled</dt>
+                <dd>{{ "Yes" if selected_job["throttled"] else "No" }}</dd>
+
+                <dt>Created</dt>
+                <dd>{{ selected_job["created_at"] }}</dd>
+
+                <dt>Updated</dt>
+                <dd>{{ selected_job["updated_at"] }}</dd>
+            </dl>
+        {% else %}
+            <p class="muted">Select a job to see details.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
