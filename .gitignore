@@ -16,11 +16,6 @@ env/
 .DS_Store
 Thumbs.db
 
-# Local data
-data/*.db
-data/*.sqlite
-data/*.sqlite3
-
 # Test / cache
 .pytest_cache/
 .coverage
