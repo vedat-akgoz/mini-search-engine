@@ -9,6 +9,7 @@ from app.utils import normalize_url, term_frequencies, tokenize, utc_now_iso
 class PageIndexer:
     """
     Persists crawled pages and builds a simple inverted index in SQLite.
+    Also writes raw crawl data into data/storage/p.data
     """
 
     def index_page(
@@ -23,12 +24,6 @@ class PageIndexer:
         content_text: str,
         status_code: int,
     ) -> int:
-        """
-        Insert or replace a page and rebuild its term rows.
-
-        Returns:
-            page_id of the stored page
-        """
         normalized_url = normalize_url(url)
         if not normalized_url:
             raise ValueError(f"Cannot index unsupported URL: {url}")
@@ -97,31 +92,42 @@ class PageIndexer:
         body_freqs: Counter[str] = term_frequencies(content_text)
         title_token_set = set(title_tokens)
 
-        for term, frequency in body_freqs.items():
-            conn.execute(
-                """
-                INSERT INTO page_terms (job_id, page_id, term, frequency, in_title)
-                VALUES (?, ?, ?, ?, ?)
-                """,
-                (
-                    job_id,
-                    page_id,
-                    term,
-                    frequency,
-                    1 if term in title_token_set else 0,
-                ),
-            )
+        # 🔥 p.data için dosya aç
+        storage_path = "data/storage/p.data"
+        
+        with open(storage_path, "a", encoding="utf-8") as f:
 
-        # Index title-only terms too, even if they don't appear in body text.
-        for term in title_token_set:
-            if term not in body_freqs:
+            for term, frequency in body_freqs.items():
                 conn.execute(
                     """
                     INSERT INTO page_terms (job_id, page_id, term, frequency, in_title)
-                    VALUES (?, ?, ?, ?, 1)
+                    VALUES (?, ?, ?, ?, ?)
                     """,
-                    (job_id, page_id, term, 0),
+                    (
+                        job_id,
+                        page_id,
+                        term,
+                        frequency,
+                        1 if term in title_token_set else 0,
+                    ),
                 )
+
+                # 🔥 p.data yazımı
+                f.write(f"{term} {url} {origin_url} {depth} {frequency}\n")
+
+            # title-only terms
+            for term in title_token_set:
+                if term not in body_freqs:
+                    conn.execute(
+                        """
+                        INSERT INTO page_terms (job_id, page_id, term, frequency, in_title)
+                        VALUES (?, ?, ?, ?, 1)
+                        """,
+                        (job_id, page_id, term, 0),
+                    )
+
+                    # 🔥 p.data yazımı
+                    f.write(f"{term} {url} {origin_url} {depth} 0\n")
 
         conn.commit()
         return page_id

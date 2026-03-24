@@ -14,8 +14,8 @@ class Config:
     DB_PATH = DB_PATH
 
     # Crawler settings
-    MAX_WORKERS = 5
-    MAX_QUEUE_SIZE = 500
+    MAX_WORKERS = 2
+    MAX_QUEUE_SIZE = 5000
     RATE_LIMIT_PER_SEC = 5
     REQUEST_TIMEOUT = 10
     MAX_CONTENT_BYTES = 1_000_000  # 1 MB
